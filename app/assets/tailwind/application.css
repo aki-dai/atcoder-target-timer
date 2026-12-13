@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+/* Tailwind v4 は @source でコンテンツ（クラス使用箇所）を指定してスキャンする */
+@source "../../views/**/*.erb";
+@source "../../helpers/**/*.rb";
+@source "../../javascript/**/*.js";

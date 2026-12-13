@@ -1,0 +1,40 @@
+{
+  "TaskInfo": [
+    { "TaskScreenName": "demo_practice_a", "Assignment": "A", "TaskName": "サンプル A" },
+    { "TaskScreenName": "demo_practice_b", "Assignment": "B", "TaskName": "サンプル B" }
+  ],
+  "StandingsData": [
+    {
+      "UserScreenName": "demo_participant_1",
+      "Rank": 1,
+      "OldRating": 1240,
+      "Competitions": 12,
+      "IsRated": true,
+      "TaskResults": {
+        "demo_practice_a": { "Score": 10000, "Failure": 1, "Elapsed": 45000000000 },
+        "demo_practice_b": { "Score": 20000, "Failure": 1, "Elapsed": 135000000000 }
+      }
+    },
+    {
+      "UserScreenName": "demo_participant_2",
+      "Rank": 2,
+      "OldRating": 1200,
+      "Competitions": 15,
+      "IsRated": true,
+      "TaskResults": {
+        "demo_practice_a": { "Score": 10000, "Failure": 1, "Elapsed": 50000000000 },
+        "demo_practice_b": { "Score": 20000, "Failure": 1, "Elapsed": 170000000000 }
+      }
+    },
+    {
+      "UserScreenName": "demo_participant_3",
+      "Rank": 3,
+      "OldRating": 1160,
+      "Competitions": 10,
+      "IsRated": true,
+      "TaskResults": {
+        "demo_practice_a": { "Score": 10000, "Failure": 1, "Elapsed": 60000000000 }
+      }
+    }
+  ]
+}

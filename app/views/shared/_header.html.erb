@@ -1,0 +1,19 @@
+<header class="mb-8 sm:mb-10">
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <div class="text-2xl sm:text-3xl font-semibold tracking-tight">
+        <%= link_to "AtCoder Target Timer", root_path, class: "hover:opacity-80" %>
+      </div>
+      <p class="mt-1 text-sm text-slate-600">
+        コンテスト・問題・目標レーティングから、目標時間のカウントダウンを表示します。
+      </p>
+    </div>
+
+    <nav class="flex flex-wrap gap-2">
+      <%= nav_item "タイマー", root_path %>
+      <%= nav_item "問題検索", problem_search_path %>
+      <%= nav_item "履歴", histories_path %>
+      <%= nav_item "このサイトについて", about_path %>
+    </nav>
+  </div>
+</header>

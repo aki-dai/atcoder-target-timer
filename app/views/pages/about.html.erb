@@ -1,0 +1,621 @@
+<div class="rounded-3xl bg-white shadow-sm ring-1 ring-slate-900/5">
+  <div class="p-6 sm:p-7 space-y-6">
+    <div>
+      <h1 class="text-2xl font-semibold text-slate-900">このサイトについて</h1>
+      <p class="mt-2 text-base text-slate-600">
+        AtCoderの問題に対して、目標レーティングから目標時間を算出し、タイマーで計測するツールです。
+      </p>
+    </div>
+
+    <div data-controller="tabs">
+      <!-- タブボタン -->
+      <div class="flex flex-wrap gap-2 mb-6">
+        <button
+          type="button"
+          data-tabs-target="button"
+          data-tab-id="estimation-algorithm"
+          data-action="click->tabs#show"
+          class="inline-flex items-center justify-center rounded-2xl px-4 py-2 text-base font-semibold bg-blue-600 text-white"
+        >
+          目標時間の定義について
+        </button>
+        <button
+          type="button"
+          data-tabs-target="button"
+          data-tab-id="timer"
+          data-action="click->tabs#show"
+          class="inline-flex items-center justify-center rounded-2xl px-4 py-2 text-base font-semibold bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
+        >
+          タイマー
+        </button>
+        <button
+          type="button"
+          data-tabs-target="button"
+          data-tab-id="history"
+          data-action="click->tabs#show"
+          class="inline-flex items-center justify-center rounded-2xl px-4 py-2 text-base font-semibold bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
+        >
+          履歴
+        </button>
+        <button
+          type="button"
+          data-tabs-target="button"
+          data-tab-id="unsupported"
+          data-action="click->tabs#show"
+          class="inline-flex items-center justify-center rounded-2xl px-4 py-2 text-base font-semibold bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
+        >
+          非対応の問題について
+        </button>
+        <button
+          type="button"
+          data-tabs-target="button"
+          data-tab-id="contact"
+          data-action="click->tabs#show"
+          class="inline-flex items-center justify-center rounded-2xl px-4 py-2 text-base font-semibold bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
+        >
+          問い合わせ
+        </button>
+      </div>
+
+      <!-- タブパネル -->
+      <div class="space-y-4">
+        <!-- 目標時間の定義について -->
+        <div data-tabs-target="panel" data-tab-id="estimation-algorithm">
+          <h2 class="text-2xl font-semibold text-slate-900 mb-4">目標時間の定義について</h2>
+          <div class="space-y-3 text-slate-700">
+            <p>
+              本サービスでは目標時間の定義を、<strong>指定されたレーティングRを中央値とする参加者の部分集合における、解答時間の中央値の推定値</strong>としています。
+            </p>
+            <div class="rounded-2xl bg-blue-50 ring-1 ring-blue-200 p-4 sm:p-5">
+              <h3 class="font-medium text-slate-800 text-lg mb-2">
+                具体例
+              </h3>
+              <ul class="mt-1 ml-4 list-disc list-inside space-y-1">
+                <li>
+                  目標レーティング1200、目標時間が10:00
+                  <ul class="ml-4 list-inside space-y-1 pl-2" style="list-style-type: circle">
+                    <li>
+                      コンテスト時点において、<strong>レーティング中央値が1200の参加者の部分集合において、その集合の解答時間の中央値の推定値が10:00である</strong>ということを意味します。
+                    </li>
+                  </ul>
+                </li>
+                <li>
+                  目標レーティング400、目標時間が1:50:00
+                  <ul class="ml-4 list-inside space-y-2 pl-2" style="list-style-type: circle">
+                    <li>
+                      コンテスト時点において、<strong>レーティング中央値が400の参加者の部分集合において、その集合の解答時間の中央値の推定値が1:50:00である</strong>ということを意味します。
+                    </li>
+                    <li>
+                      推定値なので、コンテスト時間よりも長い目標時間になる場合もあります。
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="space-y-3 text-slate-700 mt-4">
+            <h3 class="font-medium text-slate-800 text-2xl">
+              目標時間の推定アルゴリズムについて
+            </h3>
+            <p>
+              目標時間の推定は、以下の3段階の集計を経て行われます：
+            </p>
+            <div>
+              <h3 class="font-medium text-slate-800 text-lg">1. 各参加者の各問題の解答時間の算出</h3>
+              <p class="mt-1">
+                各参加者がコンテスト中に問題を解いた順序と経過時間から、各問題の解答時間を算出します。参加者が複数の問題を解いている場合、前の問題を解き終えた時点からの経過時間の差分を、その問題の解答時間とします。
+              </p>
+            </div>
+            <div class="rounded-2xl bg-blue-50 ring-1 ring-blue-200 p-4 sm:p-5 mt-4">
+              <h3 class="font-medium text-slate-800 text-lg mb-2">
+                具体例
+              </h3>
+              <div class="mt-4">
+                <p class="mb-2">
+                  各問題の解答時間を出します。ある参加者の以下のような結果を例とします。
+                </p>
+                <div class="flex justify-center text-center">
+                  <div class="overflow-x-auto">
+                    <table class="min-w-full border-collapse border border-slate-300">
+                      <thead>
+                        <tr>
+                          <th class="border border-slate-300 px-4 py-2 bg-slate-100" width="60px">A</th>
+                          <th class="border border-slate-300 px-4 py-2 bg-slate-100" width="60px">B</th>
+                          <th class="border border-slate-300 px-4 py-2 bg-slate-100" width="60px">C</th>
+                          <th class="border border-slate-300 px-4 py-2 bg-slate-100" width="60px">D</th>
+                          <th class="border border-slate-300 px-4 py-2 bg-slate-100" width="60px">E</th>
+                          <th class="border border-slate-300 px-4 py-2 bg-slate-100" width="60px">F</th>
+                          <th class="border border-slate-300 px-4 py-2 bg-slate-100" width="60px">G</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td class="border border-slate-300 px-4 py-2">2:00</td>
+                          <td class="border border-slate-300 px-4 py-2">5:30</td>
+                          <td class="border border-slate-300 px-4 py-2">60:00</td>
+                          <td class="border border-slate-300 px-4 py-2">-</td>
+                          <td class="border border-slate-300 px-4 py-2">40:00</td>
+                          <td class="border border-slate-300 px-4 py-2">-</td>
+                          <td class="border border-slate-300 px-4 py-2">-</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <p class="mt-4 mb-2">
+                  この場合、A→B→E→Cの順で解かれており、各問題の解答時間は以下のように算出されます。
+                </p>
+                <ul class="ml-4 list-disc space-y-1 list-inside">
+                  <li>
+                    A問題: 
+                    <math xmlns="http://www.w3.org/1998/Math/MathML">
+                      <mrow>
+                        <mtext>2:00</mtext>
+                        <mo>−</mo>
+                        <mtext>0:00</mtext>
+                        <mo>=</mo>
+                        <mtext>2:00</mtext>
+                      </mrow>
+                    </math>
+                  </li>
+                  <li>
+                    B問題: 
+                    <math xmlns="http://www.w3.org/1998/Math/MathML">
+                      <mrow>
+                        <mtext>5:30</mtext>
+                        <mo>−</mo>
+                        <mtext>2:00</mtext>
+                        <mo>=</mo>
+                        <mtext>3:30</mtext>
+                      </mrow>
+                    </math>
+                  </li>
+                  <li>
+                    E問題: 
+                    <math xmlns="http://www.w3.org/1998/Math/MathML">
+                      <mrow>
+                        <mtext>40:00</mtext>
+                        <mo>−</mo>
+                        <mtext>5:30</mtext>
+                        <mo>=</mo>
+                        <mtext>34:30</mtext>
+                      </mrow>
+                    </math>
+                  </li>
+                  <li>
+                    C問題: 
+                    <math xmlns="http://www.w3.org/1998/Math/MathML">
+                      <mrow>
+                        <mtext>60:00</mtext>
+                        <mo>−</mo>
+                        <mtext>40:00</mtext>
+                        <mo>=</mo>
+                        <mtext>20:00</mtext>
+                      </mrow>
+                    </math>
+                  </li>
+                </ul>
+                <p class="mt-4 mb-2">
+                  ペナルティ時間の分は、解答時間に含まれません。
+                  <br>
+                  また、未解答の問題については、解答時間を100000秒として処理しています。
+                </p>
+              </div>
+            </div>
+            <div class="mt-4">
+              <h3 class="font-medium text-slate-800 text-lg">2. レーティングごとの解答時間の中央値の算出</h3>
+              <p class="mt-1">
+                参加者の中から、集計対象となる参加者を抽出します。集計対象の条件は以下の通りです。
+              </p>
+              <ul class="mt-2 ml-4 list-disc space-y-2 list-inside">
+                <li>
+                  参加回数が10回以上
+                  <ul class="ml-4 list-inside space-y-1 pl-2" style="list-style-type: circle">
+                    <li>参加回数の少ない参加者はレーティングの下方補正が大きく、レーティングが正確な実力を反映していない可能性が高いため除外しています。</li>
+                  </ul>
+                </li>
+                <li>
+                  自身のレーティングから400を引いたdifficulty以下の問題を全て解けている
+                  <ul class="ml-4 list-inside space-y-1 pl-2" style="list-style-type: circle">
+                    <li>
+                      実力に対して解けるはずの問題が未解答の場合、途中参加や途中退出など、通常とは異なる参加状況であった可能性があり、解答時間データとしての一貫性が保てないため除外しています。
+                    </li>
+                    <li>
+                      使用するdifficultyは、<%= link_to "Atcoder Problems", "https://kenkoooo.com/atcoder/#/table/", target: "_blank" %>のdifficultyをそのまま使用しています。
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+              <p class="mt-4">
+                有効な参加者を対象に、レーティングを20刻みに区切った各グループ（bin）ごとに、解答時間の中央値を計算します。binの上限値は2800とします。
+              </p>
+              <div class="mt-4 rounded-2xl bg-blue-50 ring-1 ring-blue-200 p-4 sm:p-5">
+                <h4 class="font-medium text-slate-800 text-base mb-3">binの集計方法</h4>
+                <p class="mb-3">
+                  全体のレーティングの中央値を<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>R</mi><mi>mid</mi></msub></math>とします。
+                </p>
+                <div class="mb-4">
+                  <h5 class="font-medium text-slate-800 text-sm mb-2">
+                    <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>R</mi><mi>mid</mi></msub></math>以上のbinの集計
+                  </h5>
+                  <ol class="ml-4 list-decimal space-y-2 text-sm">
+                    <li>参加者の空集合を用意します。</li>
+                    <li>レーティングの降順に、集合に参加者を追加していきます。</li>
+                    <li>集合に参加者を追加するたびに、その集合のレーティングの中央値を<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>r</mi><mi>i</mi></msub></math>、解答時間の中央値を<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>t</mi><mi>i</mi></msub></math>とします。</li>
+                    <li><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>r</mi><mi>i</mi></msub></math>が20の倍数以下になった瞬間に、その時の<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>r</mi><mi>i</mi></msub></math>、<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>t</mi><mi>i</mi></msub></math>を記録します。また、その時の参加者集合のサイズ（母集団数）と正答率も記録します。</li>
+                  </ol>
+                </div>
+                <div class="mb-4">
+                  <h5 class="font-medium text-slate-800 text-sm mb-2">
+                    <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>R</mi><mi>mid</mi></msub></math>以下のbinの集計
+                  </h5>
+                  <p class="text-sm">
+                    再度参加者の空集合を用意し、レーティングの昇順に同様の処理を行うことで、<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>R</mi><mi>mid</mi></msub></math>以下のbinについても同様に集計を行います。
+                  </p>
+                </div>
+                <p class="mt-4 text-sm">
+                  これらのbinのデータが、詳細データグラフにおける青棒の1本に相当します。
+                </p>
+              </div>
+            </div>
+            <div class="mt-4">
+              <h3 class="font-medium text-slate-800 text-lg">3. 解答時間のモデルとなる数式のfitting</h3>
+              <p class="mt-1">
+                得られた各binのデータが以下の条件を満たす場合、推定曲線の算出を行います。
+                <ul class="mt-1 ml-4 list-disc space-y-1 list-inside">
+                  <li>正答率50%以上のデータ点数が5点以上</li>
+                  <ul class="ml-4 list-inside space-y-1 pl-2" style="list-style-type: circle">
+                    <li>正答率50%以上のデータ点数が5点未満の場合、推定曲線の算出に使用できるデータが不足しているため未対応としています。</li>
+                  </ul>
+                </ul>
+                各binのデータから、推定曲線の算出に使用可能なデータを抽出します。使用可能なデータの条件は以下の通りです。
+                <ul class="mt-1 ml-4 list-disc space-y-1 list-inside">
+                  <li>正答率が55%以上</li>
+                  <ul class="ml-4 list-inside space-y-1 pl-2" style="list-style-type: circle">
+                    <li>
+                      正答率が55%未満の集団における解答時間の中央値は、他の問題に時間を使った影響が出やすく、推定曲線の算出におけるノイズとなるため除外しています。
+                    </li>
+                  </ul>
+                  <li>母集団数が10以上</li>
+                  <ul class="ml-4 list-inside space-y-1 pl-2" style="list-style-type: circle">
+                    <li>母集団数が10未満の場合、解答時間の中央値の信頼性が低くなるため除外しています。</li>
+                  </ul>
+                </ul>
+                <p class="mt-4">
+                  推定曲線のモデル式は以下のものを使用しています。
+                </p>
+                <p class="mt-2 mb-2 text-center text-lg">
+                  <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                    <mrow>
+                      <mi>T</mi>
+                      <mo>(</mo>
+                      <mi>R</mi>
+                      <mo>)</mo>
+                      <mo>=</mo>
+                      <mi>A</mi>
+                      <mo>⁢</mo>
+                      <mi>exp</mi>
+                      <mo>(</mo>
+                      <mrow>
+                        <mi>k</mi>
+                        <mo>⁢</mo>
+                        <mi>R</mi>
+                      </mrow>
+                      <mo>)</mo>
+                      <mo>+</mo>
+                      <mi>B</mi>
+                      <mo>⁢</mo>
+                      <mi>R</mi>
+                      <mo>+</mo>
+                      <mi>C</mi>
+                    </mrow>
+                  </math>
+                </p>
+                <p>
+                </p>
+                <p class="mt-1">
+                  ここで、<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>R</mi></math>はレーティング、<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>T</mi></math>は解答時間（秒）、<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>A</mi></math>、<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>、<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>B</mi></math>、<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>C</mi></math>はパラメータです。
+                </p>
+                <p class="mt-4">
+                  以下の特徴を持つことから、このモデル式を使用しています。
+                  <ul class="mt-1 ml-4 list-disc space-y-1 list-inside">
+                    <li>レーティング<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>R</mi></math>が低いとき、解答時間<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>T</mi></math>は指数関数的に変化する</li>
+                    <ul class="ml-4 list-inside space-y-1 pl-2" style="list-style-type: circle">
+                      <li>
+                        今回のbinのデータにおいて、レーティング<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>R</mi></math>が低い時、解答時間<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>T</mi></math>は指数関数的に変化することが多く、そのような変化を第1項で表現しています。
+                      </li>
+                    </ul>
+                    <li>レーティング<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>R</mi></math>が高いとき、解答時間<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>T</mi></math>は線形的に変化する</li>
+                    <ul class="ml-4 list-inside space-y-1 pl-2" style="list-style-type: circle">
+                      <li>
+                        今回のbinのデータにおいて、レーティング<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>R</mi></math>が高い時、解答時間<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>T</mi></math>は線形的に変化することが多く、そのような変化を第2項で表現しています。
+                      </li>
+                    </ul>
+                  </ul>
+                </p>
+                <p class="mt-4">
+                  有効なbinのデータを用いて、推定曲線のパラメータを最小二乗法でfittingします。
+                </p>
+                <div class="mt-4 rounded-2xl bg-blue-50 ring-1 ring-blue-200 p-4 sm:p-5">
+                  <h4 class="font-medium text-slate-800 text-base mb-3">fittingのアルゴリズム</h4>
+                  <p class="mb-3 text-sm">
+                    fittingは2段階の最適化で行います。
+                  </p>
+                  <ol class="ml-4 list-decimal space-y-3 text-sm">
+                    <li>
+                      <strong>数値安定化のための変換</strong>：レーティング<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>R</mi></math>を中心化し、<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>A</mi></math>を<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>A</mi><mi>shift</mi></msub></math>に変換します。
+                      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" class="mt-2 mb-2">
+                        <mrow>
+                          <mi>A</mi>
+                          <mo>⁢</mo>
+                          <mi>exp</mi>
+                          <mo>(</mo>
+                          <mrow>
+                            <mi>k</mi>
+                            <mo>⁢</mo>
+                            <mi>R</mi>
+                          </mrow>
+                          <mo>)</mo>
+                          <mo>=</mo>
+                          <msub><mi>A</mi><mi>shift</mi></msub>
+                          <mo>⁢</mo>
+                          <mi>exp</mi>
+                          <mo>(</mo>
+                          <mrow>
+                            <mi>k</mi>
+                            <mo>⁢</mo>
+                            <mo>(</mo>
+                            <mi>R</mi>
+                            <mo>−</mo>
+                            <msub><mi>R</mi><mn>0</mn></msub>
+                            <mo>)</mo>
+                          </mrow>
+                          <mo>)</mo>
+                        </mrow>
+                      </math>
+                      ここで、<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>R</mi><mn>0</mn></msub></math>はレーティングの平均値です。
+                    </li>
+                    <li>
+                      <strong>パラメータ<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>の探索</strong>：
+                      <ul class="mt-2 list-disc list-inside space-y-1 pl-2">
+                        <li>まず、<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>の範囲（-0.2 ～ <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>1</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></mrow></math>）を200点でグリッドサーチし、最適な初期値を決定します。</li>
+                        <li>各<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>に対して、<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>A</mi><mi>shift</mi></msub></math>、<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>B</mi></math>、<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>C</mi></math>は<%= link_to "scipy.optimize.lsq_linear", "https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.lsq_linear.html", target: "_blank" %>を用いた最小二乗法で求めます。</li>
+                        <li>その後、<%= link_to "scipy.optimize.minimize_scalar", "https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize_scalar.html", target: "_blank" %>を用いて<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>を微調整します。</li>
+                      </ul>
+                    </li>
+                    <li>
+                      <strong>制約条件</strong>：
+                      <ul class="mt-2 list-disc list-inside space-y-1 pl-2">
+                        <li><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>A</mi><mi>shift</mi></msub></math>：0.0 ～ 2,000,000.0</li>
+                        <li><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>B</mi></math>：-1.0 ～ 0.0</li>
+                        <li><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>C</mi></math>：0.0 ～ 10,000.0</li>
+                        <li><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>：-0.2 ～ <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>1</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></mrow></math></li>
+                      </ul>
+                    </li>
+                    <li>
+                      <strong>パラメータの復元</strong>：fitting後、<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>A</mi></math>を以下の式で復元します。
+                      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" class="mt-2 mb-2">
+                        <mrow>
+                          <mi>A</mi>
+                          <mo>=</mo>
+                          <msub><mi>A</mi><mi>shift</mi></msub>
+                          <mo>⁢</mo>
+                          <mi>exp</mi>
+                          <mo>(</mo>
+                          <mrow>
+                            <mo>−</mo>
+                            <mi>k</mi>
+                            <mo>⁢</mo>
+                            <msub><mi>R</mi><mn>0</mn></msub>
+                          </mrow>
+                          <mo>)</mo>
+                        </mrow>
+                      </math>
+                    </li>
+                  </ol>
+                </div>
+                <p class="mt-4">
+                  fittingの結果得られた、各問題ごとのパラメータ（<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>a</mi></math>、<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>b</mi></math>、<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math>、<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>）を保存し、これらのパラメータを元に、任意のレーティング<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>R</mi></math>に対する目標時間を推定曲線から計算します。
+                </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- タイマー -->
+        <div data-tabs-target="panel" data-tab-id="timer" class="hidden">
+          <h2 class="text-2xl font-semibold text-slate-900 mb-4">タイマー</h2>
+          <div class="space-y-3 text-base text-slate-700">
+            <div>
+              <h3 class="font-medium text-slate-800 text-lg">画面説明</h3>
+              <p class="mt-1">
+                タイマーページでは、まず設定パネルでコンテスト・問題・目標レーティングを選択し、「タイマーを表示」ボタンを押すと、タイマーが表示されます。
+              </p>
+              <div class="flex justify-center my-4">
+                <%= image_tag "timer_screen.png", alt: "タイマー画面", class: "max-w-full h-auto rounded-lg shadow-sm" %>
+              </div>
+              <p class="mt-2">
+                タイマーには以下のボタンがあります：
+              </p>
+              <ul class="mt-1 ml-4 list-disc space-y-1">
+                <li><strong>スタート</strong>: 計測を開始します</li>
+                <li><strong>一時停止</strong>: 計測を一時停止します</li>
+                <li><strong>再開</strong>: 一時停止した計測を再開します</li>
+                <li><strong>解けた!</strong>: 問題を解き終えたときに押します。目標時間以内なら「目標達成!」、超過していれば「AC」として記録されます</li>
+                <li><strong>リタイア</strong>: 解くのを諦めたときに押します</li>
+                <li><strong>リセット</strong>: 計測をリセットします</li>
+              </ul>
+              <p class="mt-2">
+                タイマーの下には、この問題の過去の履歴（最大20件）が表示されます。
+              </p>
+            </div>
+            <div>
+              <h3 class="font-medium text-slate-800 text-lg">詳細データの読み方</h3>
+              <p class="mt-1">
+                タイマーの下部にある「詳細データ」を開くと、グラフが表示されます。
+              </p>
+              <div class="flex justify-center my-4">
+                <%= image_tag "detail_data.png", alt: "詳細データ画面", class: "max-w-full h-auto rounded-lg shadow-sm" %>
+              </div>
+              <ul class="mt-1 ml-4 list-disc space-y-1">
+                <li><strong>棒グラフ</strong>: レーティングを20刻みに区切った各グループ（bin）における解答時間の中央値を表します。棒にマウスを合わせると、中央値（秒）、母集団数、正答率が表示されます</li>
+                <li>
+                  <strong>緑の線</strong>: 推定曲線です。レーティングから解答時間を推定するためのモデル式
+                  <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline">
+                    <mrow>
+                      <mi>T</mi>
+                      <mo>(</mo>
+                      <mi>R</mi>
+                      <mo>)</mo>
+                      <mo>=</mo>
+                      <mi>A</mi>
+                      <mo>⁢</mo>
+                      <mi>exp</mi>
+                      <mo>(</mo>
+                      <mrow>
+                        <mi>k</mi>
+                        <mo>⁢</mo>
+                        <mi>R</mi>
+                      </mrow>
+                      <mo>)</mo>
+                      <mo>+</mo>
+                      <mi>B</mi>
+                      <mo>⁢</mo>
+                      <mi>R</mi>
+                      <mo>+</mo>
+                      <mi>C</mi>
+                    </mrow>
+                  </math>
+                  を表しています
+                </li>
+                <li><strong>縦の点線</strong>: 現在設定している目標レーティングの位置です</li>
+                <li><strong>横の点線</strong>: 現在設定している目標時間の位置です</li>
+              </ul>
+            </div>
+            <div>
+              <h3 class="font-medium text-slate-800 text-lg">目標時間が2時間以上の場合</h3>
+              <p class="mt-1">
+                目標時間が2時間（7200秒）以上になる場合、警告が表示されますが、タイマーは使用可能です。ただし、不正確である可能性が高いため、2時間未満に設定することを推奨します。
+              </p>
+            </div>
+            <div>
+              <h3 class="font-medium text-slate-800 text-lg">推定精度について</h3>
+              <p class="mt-1">
+                レーティング帯が高い領域や、データが少ない領域では、母集団数（binのweight）やデータ点が不足しやすく、推定が不安定（不正確）になる可能性があります。特に高難易度の問題については、データが少なく不正確である可能性が高いことにご注意ください。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 履歴 -->
+        <div data-tabs-target="panel" data-tab-id="history" class="hidden">
+          <h2 class="text-2xl font-semibold text-slate-900 mb-4">履歴</h2>
+          <div class="space-y-3 text-base text-slate-700">
+            <div>
+              <h3 class="font-medium text-slate-800 text-lg">画面説明</h3>
+              <p class="mt-1">
+                履歴ページでは、これまでに計測した問題の結果を一覧表示できます。
+              </p>
+              <div class="flex justify-center my-4">
+                <%= image_tag "history.png", alt: "履歴画面", class: "max-w-full h-auto rounded-lg shadow-sm" %>
+              </div>
+              <ul class="mt-1 ml-4 list-disc space-y-1">
+                <li><strong>検索</strong>: コンテスト名や問題名で検索できます</li>
+                <li><strong>ステータスフィルタ</strong>: 結果のステータスで絞り込めます</li>
+                <li><strong>ページング</strong>: 50件ずつ表示されます</li>
+                <li><strong>目標設定</strong>: 各履歴の「目標設定」ボタンを押すと、その問題と目標レーティングでタイマーページに戻ります</li>
+              </ul>
+            </div>
+            <div>
+              <h3 class="font-medium text-slate-800 text-lg">ステータスについて</h3>
+              <p class="mt-1">
+                計測結果には以下の3種類のステータスがあります：
+              </p>
+              <ul class="mt-1 ml-4 list-disc space-y-1">
+                <li><strong>目標達成!</strong> (achieved): 目標時間以内に解けた場合</li>
+                <li><strong>AC</strong> (solved): 目標時間を超過したが解けた場合</li>
+                <li><strong>リタイア</strong> (retired): 解くのを諦めた場合</li>
+              </ul>
+            </div>
+            <div>
+              <h3 class="font-medium text-slate-800 text-lg">データの保存について</h3>
+              <p class="mt-1">
+                履歴は各ブラウザのローカルストレージ（localStorage）に保存されます。そのため、ブラウザや端末を変更すると履歴は引き継がれません。別のブラウザや端末に移行したい場合や、バックアップを取っておきたい場合は、CSVエクスポート機能をご利用ください。
+              </p>
+            </div>
+            <div>
+              <h3 class="font-medium text-slate-800 text-lg">CSVエクスポート・インポート機能</h3>
+              <p class="mt-1">
+                <strong>CSVエクスポート</strong>: 現在の履歴をCSVファイルとしてダウンロードできます。CSVファイルには以下の列が含まれます：
+              </p>
+              <ul class="mt-1 ml-4 list-disc space-y-1">
+                <li>contest_screen_name（コンテスト名）</li>
+                <li>task_screen_name（問題ID）</li>
+                <li>task_name（問題名）</li>
+                <li>assignment（問題の割り当て、例: A, B, C）</li>
+                <li>target_rating（目標レーティング）</li>
+                <li>target_time_sec（目標時間（秒））</li>
+                <li>elapsed_sec（解答時間（秒））</li>
+                <li>started_at（計測開始時刻）</li>
+                <li>finished_at（計測終了時刻）</li>
+                <li>status（ステータス）</li>
+              </ul>
+              <p class="mt-2">
+                <strong>CSVインポート</strong>: CSVファイルを読み込んで履歴を復元できます。<strong>注意</strong>: インポートを実行すると、現在の履歴は全て削除され、CSVファイルの内容で上書きされます。この操作は元に戻せません。インポート前にエクスポートしてバックアップを取ることをお勧めします。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 非対応の問題について -->
+        <div data-tabs-target="panel" data-tab-id="unsupported" class="hidden">
+          <h2 class="text-2xl font-semibold text-slate-900 mb-4">非対応の問題について</h2>
+          <div class="space-y-2 text-base text-slate-700">
+            <p>
+              以下の問題は、タイマー機能が使用できません。問題選択画面では「（非対応）」と表示されます。：
+            </p>
+            <ul class="mt-1 ml-4 list-disc space-y-1">
+              <li><strong>difficultyが取得できなかった問題</strong>: 問題の難易度（difficulty）が取得できなかった場合、推定に必要なデータが不足しているため、タイマーを表示できません。</li>
+              <li><strong>推定に失敗している問題</strong>: binデータが不足している、またはfitting処理が失敗した（タイムアウト等）場合、パラメータ（target_time_parameter）が作成されず、タイマーを表示できません。</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 問い合わせ -->
+        <div data-tabs-target="panel" data-tab-id="contact" class="hidden">
+          <h2 class="text-2xl font-semibold text-slate-900 mb-4">問い合わせ</h2>
+          <div class="space-y-3 text-base text-slate-700">
+            <p>
+              本サービスに関するご質問やご意見、不具合の報告などがございましたら、お気軽にお問い合わせください。
+            </p>
+            <div class="mt-4 rounded-2xl bg-blue-50 ring-1 ring-blue-200 p-4 sm:p-5">
+              <h3 class="font-medium text-slate-800 text-lg mb-3">お問い合わせ先</h3>
+              <ul class="ml-4 list-disc space-y-2 list-inside">
+                <li>
+                  <strong>X（旧Twitter）</strong>: <a href="https://x.com/akidai_kyopro" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:text-blue-800 hover:underline">@akidai_kyopro</a>
+                </li>
+              </ul>
+            </div>
+            <div class="mt-4">
+              <h3 class="font-medium text-slate-800 text-lg mb-3">想定される質問</h3>
+              <div class="space-y-4">
+                <div>
+                  <h4 class="font-medium text-slate-800 mb-2">Q. ABCの問題しか取り扱わないのでしょうか?</h4>
+                  <p class="text-base text-slate-700">
+                    A. ARC, AGCについては、参加者が少なく正確な推定が行いづらいこと、また考察要素が多い問題が多く、早解きの練習用としての需要が少ないと思われるため、ABCに絞って分析しています。
+                  </p>
+                </div>
+                <div>
+                  <h4 class="font-medium text-slate-800 mb-2">Q. Atcoder Problemsで推定されているSolve Timeとは関係ありますか?</h4>
+                  <p class="text-base text-slate-700">
+                    A. 算出方法が異なり、全く関係のない値となります。大きく異なる点として、Atcoder ProblemsのSolve Timeは正解できた人のみにおける解答時間を推定していますが、当サービスの目標時間は正解できなかった人のデータも考慮に入っています。
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

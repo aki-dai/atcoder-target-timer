@@ -1,0 +1,6 @@
+numpy>=1.23
+psycopg2-binary>=2.9
+PyYAML>=6.0
+matplotlib>=3.7
+
+
