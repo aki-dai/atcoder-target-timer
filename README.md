@@ -30,6 +30,7 @@ RAILS_ENV=test bin/rails db:prepare
 RAILS_ENV=test bundle exec rspec spec/requests/demo_spec.rb
 ```
 
+- [アプリの構成図とデータの流れ](docs/architecture.md)
 - [仕様と確認例](docs/specification.md)
 - [更新バッチの運用手順](docs/runbook.md)
 - [意思決定記録](docs/decisions/README.md)
