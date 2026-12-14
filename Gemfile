@@ -40,7 +40,10 @@ gem 'kamal', require: false
 gem 'thruster', require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem 'image_processing', '~> 1.2'
+gem 'image_processing', '~> 2.0', '>= 2.0.3'
+# image_processing 2系では画像処理バックエンドを個別に指定する。
+gem 'mini_magick', '~> 5.0', require: false
+gem 'ruby-vips', '~> 2.2', require: false
 
 gem 'google-cloud-storage'
 gem 'csv'
