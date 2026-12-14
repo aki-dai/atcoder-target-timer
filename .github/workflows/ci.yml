@@ -6,7 +6,7 @@ on:
     branches: [ main ]
 
 jobs:
-  # Ruby 3.4.7 の配布ビルドがあるランナーを使う。
+  # .ruby-version で固定したRubyの配布ビルドがあるランナーを使う。
   scan_ruby:
     runs-on: ubuntu-24.04
 

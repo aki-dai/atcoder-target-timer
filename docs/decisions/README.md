@@ -4,6 +4,7 @@ Gitの差分で「何を変えたか」を、ここでは「なぜその形に�
 
 - [0001: 仕様・運用とローカルデモの整備](0001-local-demo-and-documentation.md) — 採用
 - [0002: 更新バッチのセッションを手動入力にする](0002-manual-atcoder-session.md) — 採用
+- [0003: Rubyを3.4.13へ更新する](0003-ruby-security-patch.md) — 採用
 
 ## 追記方法
 
