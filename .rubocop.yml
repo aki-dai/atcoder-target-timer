@@ -5,3 +5,7 @@ Style/StringLiterals:
   Enabled: true
   EnforcedStyle: single_quotes
 
+Layout/SpaceInsideArrayLiteralBrackets:
+  Enabled: true
+  EnforcedStyle: no_space
+

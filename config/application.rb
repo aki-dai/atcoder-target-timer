@@ -1,6 +1,6 @@
-require_relative "boot"
+require_relative 'boot'
 
-require "rails/all"
+require 'rails/all'
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
@@ -23,7 +23,7 @@ module AtcoderTargetTimer
     #
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
-    config.secret_key_base = ENV["SECRET_KEY_BASE"]
-    config.autoload_paths << Rails.root.join("lib/autoload")
+    config.secret_key_base = ENV['SECRET_KEY_BASE']
+    config.autoload_paths << Rails.root.join('lib/autoload')
   end
 end

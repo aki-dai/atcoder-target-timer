@@ -16,15 +16,15 @@ class Contest < ApplicationRecord
       # ContestTaskの保存
       contest_tasks_map = {} # task_screen_name => contest_task_id
 
-      json_data["TaskInfo"]&.each do |task_info|
+      json_data['TaskInfo']&.each do |task_info|
         ct = contest_tasks.find_or_initialize_by(
-          task_screen_name: task_info["TaskScreenName"]
+          task_screen_name: task_info['TaskScreenName']
         )
-        ct.contest_screen_name = contest_screen_name 
-        ct.assignment = task_info["Assignment"]
-        ct.task_name = task_info["TaskName"]
+        ct.contest_screen_name = contest_screen_name
+        ct.assignment = task_info['Assignment']
+        ct.task_name = task_info['TaskName']
         ct.save!
-        contest_tasks_map[task_info["TaskScreenName"]] = ct.id
+        contest_tasks_map[task_info['TaskScreenName']] = ct.id
       end
 
       standings_attributes = []
@@ -34,22 +34,22 @@ class Contest < ApplicationRecord
 
       # TODO: standingsもupsert_allできるようにする
 
-      json_data["StandingsData"]&.each do |data|
-        standing = standings.find_or_initialize_by(user_name: data["UserScreenName"])
+      json_data['StandingsData']&.each do |data|
+        standing = standings.find_or_initialize_by(user_name: data['UserScreenName'])
 
-        total_result = data["TotalResult"] || {}
+        total_result = data['TotalResult'] || {}
 
         standing.assign_attributes(
-          rank: data["Rank"],
-          rating_at_that_time: data["OldRating"],
-          competition_count: data["Competitions"],
-          rated: data["IsRated"],
-          submission_count: total_result["Count"] || 0,
-          accepted: total_result["Accepted"] || 0,
-          penalty: total_result["Penalty"] || 0,
-          score: total_result["Score"] || 0,
-          elapsed: total_result["Elapsed"] || 0,
-          user_deleted: data["UserIsDeleted"] || false
+          rank: data['Rank'],
+          rating_at_that_time: data['OldRating'],
+          competition_count: data['Competitions'],
+          rated: data['IsRated'],
+          submission_count: total_result['Count'] || 0,
+          accepted: total_result['Accepted'] || 0,
+          penalty: total_result['Penalty'] || 0,
+          score: total_result['Score'] || 0,
+          elapsed: total_result['Elapsed'] || 0,
+          user_deleted: data['UserIsDeleted'] || false
         )
         standing.save!
 
@@ -58,12 +58,12 @@ class Contest < ApplicationRecord
         # 各タスクの処理
         # contest_tasksを参照するように修正
 
-        json_data["TaskInfo"]&.each do |task_info|
-          task_screen_name = task_info["TaskScreenName"]
+        json_data['TaskInfo']&.each do |task_info|
+          task_screen_name = task_info['TaskScreenName']
           contest_task_id = contest_tasks_map[task_screen_name]
 
-          result = data["TaskResults"]&.dig(task_screen_name)
-          is_accepted = result && (result["Score"].to_i > 0)
+          result = data['TaskResults']&.dig(task_screen_name)
+          is_accepted = result && (result['Score'].to_i > 0)
 
           # TaskResultの保存は結果がある場合のみ
           if result && contest_task_id
@@ -71,12 +71,12 @@ class Contest < ApplicationRecord
               standing_id: standing.id,
               contest_task_id: contest_task_id,
               task_screen_name: task_screen_name,
-              submission_count: result["Count"] || 0,
-              accepted: is_accepted ? result["Failure"] : 0,
-              penalty: result["Penalty"] || 0,
-              score: result["Score"] || 0,
-              elapsed: result["Elapsed"] || 0,
-              submission_id: result["SubmissionID"],
+              submission_count: result['Count'] || 0,
+              accepted: is_accepted ? result['Failure'] : 0,
+              penalty: result['Penalty'] || 0,
+              score: result['Score'] || 0,
+              elapsed: result['Elapsed'] || 0,
+              submission_id: result['SubmissionID'],
               created_at: now,
               updated_at: now
             }
@@ -95,14 +95,14 @@ class Contest < ApplicationRecord
   end
 
   def abc?
-    contest_screen_name.start_with?("abc")
+    contest_screen_name.start_with?('abc')
   end
 
   def arc?
-    contest_screen_name.start_with?("arc")
+    contest_screen_name.start_with?('arc')
   end
 
   def agc?
-    contest_screen_name.start_with?("agc")
+    contest_screen_name.start_with?('agc')
   end
 end

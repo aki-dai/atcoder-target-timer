@@ -85,7 +85,7 @@ class StandingsImporter
 
         # 差分を計算
         solve_time = elapsed_seconds - previous_elapsed_seconds
-        solve_time = [ solve_time, 0 ].max # 念のため負にならないように
+        solve_time = [solve_time, 0].max # 念のため負にならないように
 
         solve_times_map[tr.contest_task_id] = solve_time.to_i
 

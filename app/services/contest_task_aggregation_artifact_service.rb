@@ -1,5 +1,5 @@
-require "csv"
-require "stringio"
+require 'csv'
+require 'stringio'
 
 class ContestTaskAggregationArtifactService
   def self.call_for_contest(contest)
@@ -71,7 +71,7 @@ class ContestTaskAggregationArtifactService
     attachment.attach(
       io: StringIO.new(content),
       filename: filename,
-      content_type: "text/csv"
+      content_type: 'text/csv'
     )
   end
 

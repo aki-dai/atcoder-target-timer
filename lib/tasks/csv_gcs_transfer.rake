@@ -1,6 +1,6 @@
-require "csv"
-require "google/cloud/storage"
-require "tempfile"
+require 'csv'
+require 'google/cloud/storage'
+require 'tempfile'
 
 namespace :csv_gcs do
   # ローカルDBのデータをCSVとして出力し、GCSへアップロードします。
@@ -14,14 +14,14 @@ namespace :csv_gcs do
   #
   # 出力先プレフィックス（任意）:
   #   IMPORT_GCS_PREFIX=imports/contest_task_csvs bundle exec rake csv_gcs:export_contest_task_csvs
-  desc "ローカルDBのstandings/task_results/standings_solve_timesをCSV化してGCSへアップロードする（ContestTask単位）"
+  desc 'ローカルDBのstandings/task_results/standings_solve_timesをCSV化してGCSへアップロードする（ContestTask単位）'
   task export_contest_task_csvs: :environment do
-    project_id = ENV.fetch("GCP_PROJECT", "atcoder-target-timer")
-    bucket_name = ENV.fetch("IMPORT_GCS_BUCKET", "atcoder-target-timer-import")
-    prefix = ENV.fetch("IMPORT_GCS_PREFIX", "imports/contest_task_csvs")
+    project_id = ENV.fetch('GCP_PROJECT', 'atcoder-target-timer')
+    bucket_name = ENV.fetch('IMPORT_GCS_BUCKET', 'atcoder-target-timer-import')
+    prefix = ENV.fetch('IMPORT_GCS_PREFIX', 'imports/contest_task_csvs')
 
-    contest_screen_name = ENV["CONTEST_SCREEN_NAME"]
-    task_screen_name = ENV["TASK_SCREEN_NAME"]
+    contest_screen_name = ENV['CONTEST_SCREEN_NAME']
+    task_screen_name = ENV['TASK_SCREEN_NAME']
 
     storage = Google::Cloud::Storage.new(project_id: project_id)
     bucket = storage.bucket(bucket_name)
@@ -51,7 +51,7 @@ namespace :csv_gcs do
         else
           tmp = build_csv_tempfile(contest.standings, filename_prefix: "standings_#{csn}")
           begin
-            upload_file(bucket, standings_object_name, tmp, content_type: "text/csv")
+            upload_file(bucket, standings_object_name, tmp, content_type: 'text/csv')
             Rails.logger.info "[csv_gcs:export_contest_task_csvs] uploaded standings: #{csn}"
             puts "uploaded standings: #{csn}"
           ensure
@@ -84,8 +84,8 @@ namespace :csv_gcs do
       solve_times_tmp = build_csv_tempfile(contest_task.standings_solve_times, filename_prefix: "standings_solve_times_#{csn}_#{tsn}")
 
       begin
-        upload_file(bucket, "#{base}/task_results.csv", task_results_tmp, content_type: "text/csv")
-        upload_file(bucket, "#{base}/standings_solve_times.csv", solve_times_tmp, content_type: "text/csv")
+        upload_file(bucket, "#{base}/task_results.csv", task_results_tmp, content_type: 'text/csv')
+        upload_file(bucket, "#{base}/standings_solve_times.csv", solve_times_tmp, content_type: 'text/csv')
       ensure
         begin
           task_results_tmp&.close
@@ -121,15 +121,15 @@ namespace :csv_gcs do
   # 任意の絞り込み:
   #   CONTEST_SCREEN_NAME=abc999 bundle exec rake csv_gcs:attach_contest_task_csvs
   #   TASK_SCREEN_NAME=abc999_a bundle exec rake csv_gcs:attach_contest_task_csvs
-  desc "GCS上のCSVを読み込み、ContestTaskのCSV添付にattachし直す"
+  desc 'GCS上のCSVを読み込み、ContestTaskのCSV添付にattachし直す'
   task attach_contest_task_csvs: :environment do
-    project_id = "atcoder-target-timer"
-    bucket_name = "atcoder-target-timer-import"
-    prefix = "imports/contest_task_csvs"
-    force = ENV["FORCE"].present?
+    project_id = 'atcoder-target-timer'
+    bucket_name = 'atcoder-target-timer-import'
+    prefix = 'imports/contest_task_csvs'
+    force = ENV['FORCE'].present?
 
-    contest_screen_name = ENV["CONTEST_SCREEN_NAME"]
-    task_screen_name = ENV["TASK_SCREEN_NAME"]
+    contest_screen_name = ENV['CONTEST_SCREEN_NAME']
+    task_screen_name = ENV['TASK_SCREEN_NAME']
 
     storage = Google::Cloud::Storage.new(project_id: project_id)
     bucket = storage.bucket(bucket_name)
@@ -189,7 +189,7 @@ namespace :csv_gcs do
 
   # CSVをメモリに貯めずにTempfileへ逐次出力する（大きいテーブルでメモリ爆発しないように）
   def build_csv_tempfile(relation, filename_prefix:)
-    tmp = Tempfile.new([ filename_prefix, ".csv" ])
+    tmp = Tempfile.new([filename_prefix, '.csv'])
 
     columns = relation.klass.column_names
     csv = CSV.new(tmp)
@@ -209,7 +209,7 @@ namespace :csv_gcs do
     bucket.create_file(tempfile.path, object_name, content_type: content_type)
   end
 
-  def attach_from_gcs!(bucket:, object_name:, attachment:, filename:, force:, content_type: "text/csv")
+  def attach_from_gcs!(bucket:, object_name:, attachment:, filename:, force:, content_type: 'text/csv')
     if attachment.attached?
       return unless force
       attachment.purge
@@ -247,16 +247,16 @@ namespace :csv_gcs do
   #
   # 上書きする場合:
   #   FORCE=1 bundle exec rake csv_gcs:upload_standings_json
-  desc "ローカルのstandings_jsonをGCSへアップロードする（import/standings_json配下）"
+  desc 'ローカルのstandings_jsonをGCSへアップロードする（import/standings_json配下）'
   task upload_standings_json: :environment do
-    project_id = ENV.fetch("GCP_PROJECT", "atcoder-target-timer")
-    bucket_name = ENV.fetch("IMPORT_GCS_BUCKET", "atcoder-target-timer-import")
-    prefix = ENV.fetch("STANDINGS_JSON_GCS_PREFIX", "imports/standings_json")
-    force = ENV["FORCE"].present?
+    project_id = ENV.fetch('GCP_PROJECT', 'atcoder-target-timer')
+    bucket_name = ENV.fetch('IMPORT_GCS_BUCKET', 'atcoder-target-timer-import')
+    prefix = ENV.fetch('STANDINGS_JSON_GCS_PREFIX', 'imports/standings_json')
+    force = ENV['FORCE'].present?
 
-    contest_screen_name = ENV["CONTEST_SCREEN_NAME"]
+    contest_screen_name = ENV['CONTEST_SCREEN_NAME']
 
-    standings_json_dir = Rails.root.join("standings_json")
+    standings_json_dir = Rails.root.join('standings_json')
     raise "standings_json directory not found: #{standings_json_dir}" unless Dir.exist?(standings_json_dir)
 
     storage = Google::Cloud::Storage.new(project_id: project_id)
@@ -269,7 +269,7 @@ namespace :csv_gcs do
         raise "standings_json file not found: #{file_path}" unless File.exist?(file_path)
         file_path.to_s
       else
-        standings_json_dir.join("*.json").to_s
+        standings_json_dir.join('*.json').to_s
       end
 
     uploaded = 0
@@ -286,7 +286,7 @@ namespace :csv_gcs do
         next
       end
 
-      bucket.create_file(file_path, object_name, content_type: "application/json")
+      bucket.create_file(file_path, object_name, content_type: 'application/json')
       Rails.logger.info "[csv_gcs:upload_standings_json] uploaded: #{object_name}"
       puts "uploaded: #{object_name}"
       uploaded += 1
@@ -305,14 +305,14 @@ namespace :csv_gcs do
   #
   # 任意の絞り込み:
   #   CONTEST_SCREEN_NAME=abc999 bundle exec rake csv_gcs:attach_standings_json
-  desc "GCS上のstandings_jsonを読み込み、Contestのstandings_jsonにattachし直す"
+  desc 'GCS上のstandings_jsonを読み込み、Contestのstandings_jsonにattachし直す'
   task attach_standings_json: :environment do
-    project_id = ENV.fetch("GCP_PROJECT", "atcoder-target-timer")
-    bucket_name = ENV.fetch("IMPORT_GCS_BUCKET", "atcoder-target-timer-import")
-    prefix = ENV.fetch("STANDINGS_JSON_GCS_PREFIX", "imports/standings_json")
-    force = ENV["FORCE"].present?
+    project_id = ENV.fetch('GCP_PROJECT', 'atcoder-target-timer')
+    bucket_name = ENV.fetch('IMPORT_GCS_BUCKET', 'atcoder-target-timer-import')
+    prefix = ENV.fetch('STANDINGS_JSON_GCS_PREFIX', 'imports/standings_json')
+    force = ENV['FORCE'].present?
 
-    contest_screen_name = ENV["CONTEST_SCREEN_NAME"]
+    contest_screen_name = ENV['CONTEST_SCREEN_NAME']
 
     storage = Google::Cloud::Storage.new(project_id: project_id)
     bucket = storage.bucket(bucket_name)
@@ -334,7 +334,7 @@ namespace :csv_gcs do
         attachment: contest.standings_json,
         filename: "#{csn}.json",
         force: force,
-        content_type: "application/json"
+        content_type: 'application/json'
       )
 
       count += 1

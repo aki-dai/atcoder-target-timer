@@ -1,7 +1,7 @@
 class TargetTimeParameter < ApplicationRecord
   belongs_to :contest_task
 
-  CACHE_KEY = "target_time_parameters/all".freeze
+  CACHE_KEY = 'target_time_parameters/all'.freeze
   CACHE_EXPIRES_IN = 1.week
 
   # 全パラメータをキャッシュから取得（なければDBから取得してキャッシュ）

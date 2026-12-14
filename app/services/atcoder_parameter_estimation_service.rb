@@ -1,26 +1,26 @@
-require "open3"
-require "timeout"
+require 'open3'
+require 'timeout'
 
 class AtcoderParameterEstimationService
   def initialize
-    @python_script_path = Rails.root.join("script/python_modules/estimate_params.py")
+    @python_script_path = Rails.root.join('script/python_modules/estimate_params.py')
   end
 
   def estimate(contest_task, timeout_seconds: 120)
     Rails.logger.info "Starting parameter estimation for contest: #{contest_task.task_screen_name}"
 
     # データベース接続情報を環境変数として渡す
-    database_url = ENV["DATABASE_URL"]
+    database_url = ENV['DATABASE_URL']
     env = if database_url.present?
-      { "DATABASE_URL" => database_url }
+      { 'DATABASE_URL' => database_url }
     else
       cfg = ActiveRecord::Base.connection_db_config
       {
-        "POSTGRES_DB" => cfg.database,
-        "POSTGRES_USER" => cfg.configuration_hash[:username] || ENV["POSTGRES_USER"] || "postgres",
-        "POSTGRES_PASSWORD" => cfg.configuration_hash[:password] || ENV["POSTGRES_PASSWORD"] || "password",
-        "POSTGRES_HOST" => cfg.host || ENV["POSTGRES_HOST"] || "db",
-        "POSTGRES_PORT" => cfg.configuration_hash[:port] || ENV["POSTGRES_PORT"] || "5432"
+        'POSTGRES_DB' => cfg.database,
+        'POSTGRES_USER' => cfg.configuration_hash[:username] || ENV['POSTGRES_USER'] || 'postgres',
+        'POSTGRES_PASSWORD' => cfg.configuration_hash[:password] || ENV['POSTGRES_PASSWORD'] || 'password',
+        'POSTGRES_HOST' => cfg.host || ENV['POSTGRES_HOST'] || 'db',
+        'POSTGRES_PORT' => cfg.configuration_hash[:port] || ENV['POSTGRES_PORT'] || '5432'
       }
     end
 
@@ -49,7 +49,7 @@ class AtcoderParameterEstimationService
         unless wait_thread.join(timeout_seconds)
           # タイムアウト: スレッドを中断してプロセスを強制終了
           wait_thread.kill
-          raise Timeout::Error, "Process execution timed out"
+          raise Timeout::Error, 'Process execution timed out'
         end
 
         # プロセスが完了したので、status を取得
@@ -76,13 +76,13 @@ class AtcoderParameterEstimationService
       if process_pid
         begin
           # まず SIGTERM で終了を試みる
-          Process.kill("TERM", process_pid)
+          Process.kill('TERM', process_pid)
           sleep 0.5
 
           # まだ生きている場合は SIGKILL で強制終了
           begin
             Process.kill(0, process_pid) # プロセスの存在確認
-            Process.kill("KILL", process_pid)
+            Process.kill('KILL', process_pid)
           rescue Errno::ESRCH
             # すでに終了している場合
           end
@@ -91,7 +91,7 @@ class AtcoderParameterEstimationService
         end
       end
 
-      raise "Parameter estimation timed out after 5 seconds"
+      raise 'Parameter estimation timed out after 5 seconds'
     end
   end
 end

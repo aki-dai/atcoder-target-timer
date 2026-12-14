@@ -11,6 +11,3 @@ class ChangeTargetTimeParametersToAbcModel < ActiveRecord::Migration[8.1]
     add_column :target_time_parameters, :b, :float unless column_exists?(:target_time_parameters, :b)
   end
 end
-
-
-

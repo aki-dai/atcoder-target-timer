@@ -1,8 +1,8 @@
-require "net/http"
-require "json"
+require 'net/http'
+require 'json'
 
 class DifficultyFetchService
-  RESOURCE_URL = "https://kenkoooo.com/atcoder/resources/problem-models.json".freeze
+  RESOURCE_URL = 'https://kenkoooo.com/atcoder/resources/problem-models.json'.freeze
 
   def fetch_and_save
     uri = URI.parse(RESOURCE_URL)
@@ -19,7 +19,7 @@ class DifficultyFetchService
       next unless task_screen_name.is_a?(String)
       next unless info.is_a?(Hash)
 
-      difficulty = info["difficulty"]
+      difficulty = info['difficulty']
       next if difficulty.nil?
 
       ct = ContestTask.find_by(task_screen_name: task_screen_name)

@@ -7,7 +7,7 @@ RSpec.describe "タイマーのローカルデモ", type: :request do
   let(:problem) { contest.contest_tasks.find_by!(task_screen_name: "demo_practice_b") }
 
   before(:context) do
-    Rake.application.rake_require("tasks/demo", [ Rails.root.join("lib").to_s ])
+    Rake.application.rake_require("tasks/demo", [Rails.root.join("lib").to_s])
     Rake::Task.define_task(:environment) unless Rake::Task.task_defined?(:environment)
   end
 
@@ -33,7 +33,7 @@ RSpec.describe "タイマーのローカルデモ", type: :request do
   it "前の正解時刻との差分を集計し、未正解者も残す" do
     times = problem.standings_solve_times.order(rating_at_that_time: :desc)
 
-    expect(times.pluck(:solve_time, :solved)).to eq([ [ 90, true ], [ 120, true ], [ 100_000, false ] ])
+    expect(times.pluck(:solve_time, :solved)).to eq([[90, true], [120, true], [100_000, false]])
     bin = problem.standing_solve_time_median_bins.find_by!(least_rating: 1200)
     expect(bin).to have_attributes(solve_time_median: 120, solve_count: 2, all_count: 3)
   end

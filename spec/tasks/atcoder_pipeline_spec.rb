@@ -5,7 +5,7 @@ RSpec.describe 'atcoder:import_latest_contests' do
   let(:task) { Rake::Task['atcoder:import_latest_contests'] }
 
   before(:context) do
-    Rake.application.rake_require('tasks/atcoder_pipeline', [ Rails.root.join('lib').to_s ])
+    Rake.application.rake_require('tasks/atcoder_pipeline', [Rails.root.join('lib').to_s])
     Rake::Task.define_task(:environment) unless Rake::Task.task_defined?(:environment)
   end
 
@@ -24,7 +24,7 @@ RSpec.describe 'atcoder:import_latest_contests' do
     allow($stdin).to receive(:tty?).and_return(true)
     expect(AtcoderContestScraperService).not_to receive(:new)
 
-    [ '', nil, 'REVEL_SESSION=sample; other=value' ].each do |input|
+    ['', nil, 'REVEL_SESSION=sample; other=value'].each do |input|
       task.reenable
       allow($stdin).to receive(:getpass).and_return(input)
 

@@ -21,11 +21,11 @@ class TimersController < ApplicationController
 
   def details
     contest_task = ContestTask.includes(:contest, :target_time_parameter).find_by(id: params[:contest_task_id])
-    return render json: { error: "not_found" }, status: :not_found if contest_task.nil?
+    return render json: { error: 'not_found' }, status: :not_found if contest_task.nil?
 
     bins = StandingSolveTimeMedianBin
       .where(contest_task_id: contest_task.id)
-      .where("solve_time_median <= ?", 6000)
+      .where('solve_time_median <= ?', 6000)
       .order(:least_rating)
       .pluck(:least_rating, :solve_time_median, :weight, :solve_count, :all_count)
       .map do |least_rating, solve_time_median, weight, solve_count, all_count|
@@ -50,5 +50,3 @@ class TimersController < ApplicationController
     }
   end
 end
-
-

@@ -1,12 +1,12 @@
-require "cgi"
-require "open3"
-require "shellwords"
-require "timeout"
+require 'cgi'
+require 'open3'
+require 'shellwords'
+require 'timeout'
 
 class EstimateTaskDifficultyService
-  def initialize(python_bin: "python3")
+  def initialize(python_bin: 'python3')
     @python_bin = python_bin
-    @python_script_path = Rails.root.join("script/estimate_task_difficulty.py")
+    @python_script_path = Rails.root.join('script/estimate_task_difficulty.py')
   end
 
   # contest_screen_name を指定すると対象コンテストのみ推定する
@@ -28,7 +28,7 @@ class EstimateTaskDifficultyService
     l2: 1e-4,
     timeout_seconds: 120
   )
-    Rails.logger.info "Starting task difficulty estimation..."
+    Rails.logger.info 'Starting task difficulty estimation...'
 
     unless File.exist?(@python_script_path)
       raise "Python script not found: #{@python_script_path}"
@@ -47,8 +47,8 @@ class EstimateTaskDifficultyService
       l2: l2
     )
 
-    stdout_text = ""
-    stderr_text = ""
+    stdout_text = ''
+    stderr_text = ''
     status = nil
     process_pid = nil
 
@@ -70,12 +70,12 @@ class EstimateTaskDifficultyService
     end
 
     if status&.success?
-      Rails.logger.info "Task difficulty estimation completed successfully."
+      Rails.logger.info 'Task difficulty estimation completed successfully.'
       Rails.logger.info "Output: #{stdout_text}" if stdout_text.present?
       return { success: true, stdout: stdout_text, stderr: stderr_text }
     end
 
-    Rails.logger.error "Task difficulty estimation failed."
+    Rails.logger.error 'Task difficulty estimation failed.'
     Rails.logger.error "Output: #{stdout_text}" if stdout_text.present?
     Rails.logger.error "Error: #{stderr_text}" if stderr_text.present?
     raise "Task difficulty estimation failed: #{stderr_text}"
@@ -107,7 +107,7 @@ class EstimateTaskDifficultyService
     end
 
     if include_unrated
-      args << "--include-unrated"
+      args << '--include-unrated'
     end
 
     if plot_dir.present?
@@ -115,7 +115,7 @@ class EstimateTaskDifficultyService
     end
 
     if update_db
-      args << "--update-db"
+      args << '--update-db'
     end
 
     "#{@python_bin} #{args.join(" ")}"
@@ -124,36 +124,34 @@ class EstimateTaskDifficultyService
   # RailsのDB接続情報を Python に渡すための環境変数を構築する
   # Python側は DATABASE_URL があれば database.yml を読まずにそれを優先する
   def python_env_for_db
-    database_url = ENV["DATABASE_URL"]
-    return { "DATABASE_URL" => database_url } if database_url.present?
+    database_url = ENV['DATABASE_URL']
+    return { 'DATABASE_URL' => database_url } if database_url.present?
 
     cfg = ActiveRecord::Base.connection_db_config
-    host = cfg.host.presence || "127.0.0.1"
+    host = cfg.host.presence || '127.0.0.1'
     port = cfg.configuration_hash[:port].presence || 5432
-    user = cfg.configuration_hash[:username].presence || "postgres"
-    password = cfg.configuration_hash[:password].presence || ""
+    user = cfg.configuration_hash[:username].presence || 'postgres'
+    password = cfg.configuration_hash[:password].presence || ''
     database = cfg.database
 
     url_user = CGI.escape(user)
     url_pass = CGI.escape(password)
 
-    { "DATABASE_URL" => "postgres://#{url_user}:#{url_pass}@#{host}:#{port}/#{database}" }
+    { 'DATABASE_URL' => "postgres://#{url_user}:#{url_pass}@#{host}:#{port}/#{database}" }
   end
 
   def kill_process(pid)
     return if pid.nil?
 
     begin
-      Process.kill("TERM", pid)
+      Process.kill('TERM', pid)
       sleep 0.5
       begin
         Process.kill(0, pid)
-        Process.kill("KILL", pid)
+        Process.kill('KILL', pid)
       rescue Errno::ESRCH
       end
     rescue Errno::ESRCH, Errno::ECHILD
     end
   end
 end
-
-
